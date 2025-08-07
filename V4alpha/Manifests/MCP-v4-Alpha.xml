@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProfileManifest version="1.0" schemaVersion="v4alpha" 
+                 xmlns="http://schemas.powershell.org/profile/v4alpha">
+  
+  <Metadata>
+    <Name>MCP</Name>
+    <Description>Model Context Protocol optimized profile with AI integration and enhanced development tools</Description>
+    <Author>V4Alpha Development Team</Author>
+    <Version>4.0.0-alpha</Version>
+    <Created>2025-08-07T00:00:00Z</Created>
+    <LastModified>2025-08-07T12:00:00Z</LastModified>
+    <Tags>
+      <Tag>mcp</Tag>
+      <Tag>ai</Tag>
+      <Tag>development</Tag>
+      <Tag>context</Tag>
+      <Tag>protocol</Tag>
+    </Tags>
+  </Metadata>
+  
+  <Configuration>
+    <LoadingStrategy>
+      <LazyLoading>true</LazyLoading>
+      <AsyncLoading>true</AsyncLoading>
+      <CacheEnabled>true</CacheEnabled>
+      <MaxLoadTime>800</MaxLoadTime>
+      <Priority>2</Priority>
+    </LoadingStrategy>
+    <Performance>
+      <EstimatedLoadTime>600</EstimatedLoadTime>
+      <MemoryFootprint>20MB</MemoryFootprint>
+      <OptimizationLevel>Moderate</OptimizationLevel>
+    </Performance>
+    <Dependencies>
+      <PowerShellVersion>7.0</PowerShellVersion>
+      <OperatingSystem>Windows</OperatingSystem>
+      <RequiredFeatures>
+        <Feature>PSReadLine</Feature>
+        <Feature>JSON</Feature>
+        <Feature>WebRequest</Feature>
+      </RequiredFeatures>
+    </Dependencies>
+  </Configuration>
+  
+  <Modules>
+    <Required>
+      <Module source="PSGallery">
+        <Name>PSReadLine</Name>
+        <MinVersion>2.2.0</MinVersion>
+        <LoadPriority>1</LoadPriority>
+        <LazyLoad>false</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+          <CustomSettings>
+            <Setting>
+              <Key>EditMode</Key>
+              <Value>Emacs</Value>
+            </Setting>
+            <Setting>
+              <Key>PredictionSource</Key>
+              <Value>HistoryAndPlugin</Value>
+            </Setting>
+            <Setting>
+              <Key>PredictionViewStyle</Key>
+              <Value>ListView</Value>
+            </Setting>
+          </CustomSettings>
+        </Configuration>
+      </Module>
+    </Required>
+    
+    <Optional>
+      <Module source="PSGallery">
+        <Name>Terminal-Icons</Name>
+        <MinVersion>0.9.0</MinVersion>
+        <LoadPriority>3</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>z</Name>
+        <MinVersion>1.1.0</MinVersion>
+        <LoadPriority>4</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>posh-git</Name>
+        <MinVersion>1.0.0</MinVersion>
+        <LoadPriority>5</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>PSWriteHTML</Name>
+        <MinVersion>0.0.170</MinVersion>
+        <LoadPriority>7</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>powershell-yaml</Name>
+        <MinVersion>0.4.2</MinVersion>
+        <LoadPriority>6</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+    </Optional>
+  </Modules>
+  
+  <Functions>
+    <Function>
+      <Name>Initialize-MCPEnvironment</Name>
+      <Description>Initialize Model Context Protocol environment and configuration</Description>
+      <ScriptBlock>
+        param(
+          [string]$ConfigPath = "$env:USERPROFILE\.mcp\config.json",
+          [switch]$CreateIfMissing
+        )
+        
+        Write-Host "🤖 Initializing MCP Environment..." -ForegroundColor Cyan
+        
+        # Create MCP directory if it doesn't exist
+        $mcpDir = Split-Path $ConfigPath -Parent
+        if (-not (Test-Path $mcpDir) -and $CreateIfMissing) {
+          New-Item -Path $mcpDir -ItemType Directory -Force | Out-Null
+          Write-Host "   📁 Created MCP directory: $mcpDir" -ForegroundColor Green
+        }
+        
+        # Load or create MCP configuration
+        if (Test-Path $ConfigPath) {
+          try {
+            $Global:MCPConfig = Get-Content $ConfigPath | ConvertFrom-Json
+            Write-Host "   ✅ Loaded MCP config from: $ConfigPath" -ForegroundColor Green
+          } catch {
+            Write-Warning "Failed to load MCP config: $_"
+            $Global:MCPConfig = $null
+          }
+        } elseif ($CreateIfMissing) {
+          # Create default configuration
+          $defaultConfig = @{
+            version = "1.0"
+            servers = @{}
+            logging = @{
+              level = "INFO"
+              file = "$mcpDir\mcp.log"
+            }
+            ai_integration = @{
+              enabled = $true
+              context_window = 4096
+              max_tokens = 2048
+            }
+          }
+          
+          $defaultConfig | ConvertTo-Json -Depth 10 | Set-Content $ConfigPath
+          $Global:MCPConfig = $defaultConfig
+          Write-Host "   ✅ Created default MCP config: $ConfigPath" -ForegroundColor Green
+        }
+        
+        # Set global variables
+        $Global:MCPEnvironmentInitialized = $true
+        $Global:MCPConfigPath = $ConfigPath
+        
+        Write-Host "   🎯 MCP Environment initialized successfully!" -ForegroundColor Magenta
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Connect-MCPServer</Name>
+      <Description>Connect to a Model Context Protocol server</Description>
+      <ScriptBlock>
+        param(
+          [Parameter(Mandatory)]
+          [string]$ServerName,
+          
+          [Parameter(Mandatory)]
+          [string]$Endpoint,
+          
+          [hashtable]$Headers = @{},
+          
+          [switch]$TestConnection
+        )
+        
+        Write-Host "🔗 Connecting to MCP Server: $ServerName" -ForegroundColor Cyan
+        
+        if (-not $Global:MCPConfig) {
+          Write-Error "MCP Environment not initialized. Run Initialize-MCPEnvironment first."
+          return
+        }
+        
+        # Test connection if requested
+        if ($TestConnection) {
+          try {
+            $response = Invoke-WebRequest -Uri "$Endpoint/health" -Method GET -Headers $Headers -TimeoutSec 10
+            if ($response.StatusCode -eq 200) {
+              Write-Host "   ✅ Connection test successful" -ForegroundColor Green
+            } else {
+              Write-Warning "Connection test returned status: $($response.StatusCode)"
+            }
+          } catch {
+            Write-Warning "Connection test failed: $_"
+            return
+          }
+        }
+        
+        # Add server to configuration
+        $Global:MCPConfig.servers[$ServerName] = @{
+          endpoint = $Endpoint
+          headers = $Headers
+          connected = $true
+          last_connected = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssZ")
+        }
+        
+        Write-Host "   🎯 Connected to MCP Server: $ServerName" -ForegroundColor Green
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Send-MCPRequest</Name>
+      <Description>Send a request to an MCP server</Description>
+      <ScriptBlock>
+        param(
+          [Parameter(Mandatory)]
+          [string]$ServerName,
+          
+          [Parameter(Mandatory)]
+          [string]$Method,
+          
+          [Parameter(Mandatory)]
+          [hashtable]$Params,
+          
+          [string]$Id = (New-Guid).ToString()
+        )
+        
+        if (-not $Global:MCPConfig -or -not $Global:MCPConfig.servers.ContainsKey($ServerName)) {
+          Write-Error "MCP Server '$ServerName' not found or not connected."
+          return
+        }
+        
+        $server = $Global:MCPConfig.servers[$ServerName]
+        
+        # Construct MCP request
+        $mcpRequest = @{
+          jsonrpc = "2.0"
+          id = $Id
+          method = $Method
+          params = $Params
+        }
+        
+        try {
+          Write-Verbose "Sending MCP request to $ServerName`: $Method"
+          
+          $response = Invoke-RestMethod -Uri $server.endpoint -Method POST -Body ($mcpRequest | ConvertTo-Json -Depth 10) -ContentType "application/json" -Headers $server.headers
+          
+          if ($response.error) {
+            Write-Error "MCP Error: $($response.error.message)"
+            return $null
+          }
+          
+          return $response.result
+          
+        } catch {
+          Write-Error "Failed to send MCP request: $_"
+          return $null
+        }
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Get-MCPContext</Name>
+      <Description>Get current context information for MCP interactions</Description>
+      <ScriptBlock>
+        $context = @{
+          timestamp = Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ"
+          powershell_version = $PSVersionTable.PSVersion.ToString()
+          os = "$($PSVersionTable.OS)"
+          current_location = (Get-Location).Path
+          loaded_modules = (Get-Module | Select-Object Name, Version)
+          environment_variables = @{}
+        }
+        
+        # Add relevant environment variables
+        $relevantVars = @('COMPUTERNAME', 'USERNAME', 'USERPROFILE', 'PATH', 'TEMP')
+        foreach ($var in $relevantVars) {
+          $value = [Environment]::GetEnvironmentVariable($var)
+          if ($value) {
+            $context.environment_variables[$var] = $value
+          }
+        }
+        
+        # Add git context if available
+        if (Get-Command git -ErrorAction SilentlyContinue) {
+          try {
+            $gitBranch = git branch --show-current 2>$null
+            $gitStatus = git status --porcelain 2>$null
+            if ($gitBranch) {
+              $context.git = @{
+                branch = $gitBranch
+                has_changes = ($gitStatus.Count -gt 0)
+                status = $gitStatus
+              }
+            }
+          } catch {
+            # Git not available or not in a git repository
+          }
+        }
+        
+        return $context
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Get-MCPStatus</Name>
+      <Description>Display current MCP profile status and connected servers</Description>
+      <ScriptBlock>
+        Write-Host "🤖 MCP Profile Status:" -ForegroundColor Cyan
+        Write-Host "=====================" -ForegroundColor Cyan
+        
+        if ($Global:MCPEnvironmentInitialized) {
+          Write-Host "  ✅ MCP Environment: Initialized" -ForegroundColor Green
+          Write-Host "  📁 Config Path: $Global:MCPConfigPath" -ForegroundColor Gray
+        } else {
+          Write-Host "  ❌ MCP Environment: Not Initialized" -ForegroundColor Red
+          Write-Host "     Run Initialize-MCPEnvironment to set up" -ForegroundColor Yellow
+          return
+        }
+        
+        if ($Global:MCPConfig -and $Global:MCPConfig.servers) {
+          Write-Host ""
+          Write-Host "Connected Servers:" -ForegroundColor Yellow
+          foreach ($serverName in $Global:MCPConfig.servers.Keys) {
+            $server = $Global:MCPConfig.servers[$serverName]
+            $status = if ($server.connected) { "✅" } else { "❌" }
+            Write-Host "  $status $serverName" -ForegroundColor $(if ($server.connected) { "Green" } else { "Red" })
+            Write-Host "     Endpoint: $($server.endpoint)" -ForegroundColor Gray
+            if ($server.last_connected) {
+              Write-Host "     Last Connected: $($server.last_connected)" -ForegroundColor Gray
+            }
+          }
+        } else {
+          Write-Host ""
+          Write-Host "  No servers connected" -ForegroundColor Yellow
+        }
+        
+        # Display loaded modules
+        $mcpModules = @('PSReadLine', 'Terminal-Icons', 'z', 'posh-git', 'powershell-yaml')
+        $loadedModules = Get-Module | Where-Object { $_.Name -in $mcpModules }
+        
+        Write-Host ""
+        Write-Host "Profile Modules:" -ForegroundColor Yellow
+        foreach ($moduleName in $mcpModules) {
+          $module = $loadedModules | Where-Object Name -eq $moduleName
+          if ($module) {
+            Write-Host "  ✅ $moduleName v$($module.Version)" -ForegroundColor Green
+          } else {
+            Write-Host "  ⏳ $moduleName (lazy loaded)" -ForegroundColor Yellow
+          }
+        }
+      </ScriptBlock>
+    </Function>
+  </Functions>
+  
+  <Variables>
+    <Variable>
+      <Name>MCPProfileEnabled</Name>
+      <Value>$true</Value>
+      <Type>Boolean</Type>
+      <Scope>Global</Scope>
+    </Variable>
+    
+    <Variable>
+      <Name>MCPVersion</Name>
+      <Value>4.0.0-alpha</Value>
+      <Type>String</Type>
+      <Scope>Global</Scope>
+    </Variable>
+    
+    <Variable>
+      <Name>MCPEnvironmentInitialized</Name>
+      <Value>$false</Value>
+      <Type>Boolean</Type>
+      <Scope>Global</Scope>
+    </Variable>
+    
+    <Variable>
+      <Name>MCPConfig</Name>
+      <Value>$null</Value>
+      <Type>Object</Type>
+      <Scope>Global</Scope>
+    </Variable>
+  </Variables>
+  
+  <Extensions>
+    <Extension>
+      <Name>MCPStartupMessage</Name>
+      <Handler>
+        Write-Host ""
+        Write-Host "🤖 Welcome to MCP PowerShell v4-Alpha!" -ForegroundColor Cyan
+        Write-Host "   Model Context Protocol Integration Ready" -ForegroundColor DarkCyan
+        Write-Host "   Type 'Get-MCPStatus' for profile information" -ForegroundColor Gray
+        Write-Host "   Type 'Initialize-MCPEnvironment -CreateIfMissing' to set up MCP" -ForegroundColor Gray
+        Write-Host ""
+      </Handler>
+    </Extension>
+    
+    <Extension>
+      <Name>MCPKeyBindings</Name>
+      <Handler>
+        # Enhanced key bindings for MCP interactions
+        Set-PSReadLineKeyHandler -Key 'Ctrl+m' -ScriptBlock {
+          Get-MCPStatus
+        }
+        Set-PSReadLineKeyHandler -Key 'F2' -ScriptBlock {
+          $context = Get-MCPContext
+          $context | ConvertTo-Json -Depth 5 | Write-Host -ForegroundColor Cyan
+        }
+      </Handler>
+    </Extension>
+  </Extensions>
+  
+</ProfileManifest>

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://schemas.powershell.org/profile/v4alpha"
+           xmlns:ps="http://schemas.powershell.org/profile/v4alpha"
+           elementFormDefault="qualified">
+
+  <!-- Root Profile Manifest Element -->
+  <xs:element name="ProfileManifest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Metadata" type="ps:MetadataType"/>
+        <xs:element name="Configuration" type="ps:ConfigurationType"/>
+        <xs:element name="Modules" type="ps:ModulesType"/>
+        <xs:element name="Functions" type="ps:FunctionsType" minOccurs="0"/>
+        <xs:element name="Variables" type="ps:VariablesType" minOccurs="0"/>
+        <xs:element name="Extensions" type="ps:ExtensionsType" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="schemaVersion" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Metadata Type -->
+  <xs:complexType name="MetadataType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Description" type="xs:string"/>
+      <xs:element name="Author" type="xs:string"/>
+      <xs:element name="Version" type="xs:string"/>
+      <xs:element name="Created" type="xs:dateTime"/>
+      <xs:element name="LastModified" type="xs:dateTime"/>
+      <xs:element name="Tags" type="ps:TagsType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Configuration Type -->
+  <xs:complexType name="ConfigurationType">
+    <xs:sequence>
+      <xs:element name="LoadingStrategy" type="ps:LoadingStrategyType"/>
+      <xs:element name="Performance" type="ps:PerformanceType"/>
+      <xs:element name="Dependencies" type="ps:DependenciesType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Loading Strategy Type -->
+  <xs:complexType name="LoadingStrategyType">
+    <xs:sequence>
+      <xs:element name="LazyLoading" type="xs:boolean"/>
+      <xs:element name="AsyncLoading" type="xs:boolean"/>
+      <xs:element name="CacheEnabled" type="xs:boolean"/>
+      <xs:element name="MaxLoadTime" type="xs:int"/>
+      <xs:element name="Priority" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Performance Type -->
+  <xs:complexType name="PerformanceType">
+    <xs:sequence>
+      <xs:element name="EstimatedLoadTime" type="xs:int"/>
+      <xs:element name="MemoryFootprint" type="xs:string"/>
+      <xs:element name="OptimizationLevel" type="ps:OptimizationLevelType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Modules Type -->
+  <xs:complexType name="ModulesType">
+    <xs:sequence>
+      <xs:element name="Required" type="ps:ModuleListType" minOccurs="0"/>
+      <xs:element name="Optional" type="ps:ModuleListType" minOccurs="0"/>
+      <xs:element name="Conditional" type="ps:ConditionalModuleListType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Module List Type -->
+  <xs:complexType name="ModuleListType">
+    <xs:sequence>
+      <xs:element name="Module" type="ps:ModuleType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Module Type -->
+  <xs:complexType name="ModuleType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="MinVersion" type="xs:string" minOccurs="0"/>
+      <xs:element name="MaxVersion" type="xs:string" minOccurs="0"/>
+      <xs:element name="LoadPriority" type="xs:int"/>
+      <xs:element name="LazyLoad" type="xs:boolean"/>
+      <xs:element name="Dependencies" type="ps:ModuleDependenciesType" minOccurs="0"/>
+      <xs:element name="Configuration" type="ps:ModuleConfigurationType" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="source" type="ps:ModuleSourceType"/>
+  </xs:complexType>
+
+  <!-- Module Dependencies Type -->
+  <xs:complexType name="ModuleDependenciesType">
+    <xs:sequence>
+      <xs:element name="Dependency" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Module Configuration Type -->
+  <xs:complexType name="ModuleConfigurationType">
+    <xs:sequence>
+      <xs:element name="ImportBehavior" type="ps:ImportBehaviorType"/>
+      <xs:element name="ExportedCommands" type="ps:CommandListType" minOccurs="0"/>
+      <xs:element name="CustomSettings" type="ps:SettingsType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Functions Type -->
+  <xs:complexType name="FunctionsType">
+    <xs:sequence>
+      <xs:element name="Function" type="ps:FunctionType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Function Type -->
+  <xs:complexType name="FunctionType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="ScriptBlock" type="xs:string"/>
+      <xs:element name="Description" type="xs:string" minOccurs="0"/>
+      <xs:element name="Parameters" type="ps:ParametersType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Variables Type -->
+  <xs:complexType name="VariablesType">
+    <xs:sequence>
+      <xs:element name="Variable" type="ps:VariableType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Variable Type -->
+  <xs:complexType name="VariableType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Value" type="xs:string"/>
+      <xs:element name="Type" type="xs:string" minOccurs="0"/>
+      <xs:element name="Scope" type="ps:ScopeType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Extensions Type -->
+  <xs:complexType name="ExtensionsType">
+    <xs:sequence>
+      <xs:element name="Extension" type="ps:ExtensionType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Extension Type -->
+  <xs:complexType name="ExtensionType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Handler" type="xs:string"/>
+      <xs:element name="Configuration" type="ps:SettingsType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Simple Types -->
+  <xs:simpleType name="OptimizationLevelType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None"/>
+      <xs:enumeration value="Basic"/>
+      <xs:enumeration value="Moderate"/>
+      <xs:enumeration value="Aggressive"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ModuleSourceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PSGallery"/>
+      <xs:enumeration value="Local"/>
+      <xs:enumeration value="GitHub"/>
+      <xs:enumeration value="Custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ImportBehaviorType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Global"/>
+      <xs:enumeration value="Local"/>
+      <xs:enumeration value="Force"/>
+      <xs:enumeration value="Prefix"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ScopeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Global"/>
+      <xs:enumeration value="Local"/>
+      <xs:enumeration value="Script"/>
+      <xs:enumeration value="Private"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Complex Types for reusable structures -->
+  <xs:complexType name="TagsType">
+    <xs:sequence>
+      <xs:element name="Tag" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DependenciesType">
+    <xs:sequence>
+      <xs:element name="PowerShellVersion" type="xs:string" minOccurs="0"/>
+      <xs:element name="OperatingSystem" type="xs:string" minOccurs="0"/>
+      <xs:element name="RequiredFeatures" type="ps:FeatureListType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FeatureListType">
+    <xs:sequence>
+      <xs:element name="Feature" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ConditionalModuleListType">
+    <xs:sequence>
+      <xs:element name="ConditionalModule" type="ps:ConditionalModuleType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ConditionalModuleType">
+    <xs:complexContent>
+      <xs:extension base="ps:ModuleType">
+        <xs:sequence>
+          <xs:element name="Condition" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="CommandListType">
+    <xs:sequence>
+      <xs:element name="Command" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ParametersType">
+    <xs:sequence>
+      <xs:element name="Parameter" type="ps:ParameterType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ParameterType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Type" type="xs:string"/>
+      <xs:element name="Mandatory" type="xs:boolean" minOccurs="0"/>
+      <xs:element name="DefaultValue" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SettingsType">
+    <xs:sequence>
+      <xs:element name="Setting" type="ps:SettingType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SettingType">
+    <xs:sequence>
+      <xs:element name="Key" type="xs:string"/>
+      <xs:element name="Value" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

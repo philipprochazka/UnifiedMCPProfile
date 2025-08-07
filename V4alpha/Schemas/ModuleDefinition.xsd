@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://schemas.powershell.org/module/v4alpha"
+           xmlns:mod="http://schemas.powershell.org/module/v4alpha"
+           elementFormDefault="qualified">
+
+  <!-- Root Module Definition Element -->
+  <xs:element name="ModuleDefinition">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ModuleInfo" type="mod:ModuleInfoType"/>
+        <xs:element name="LoadingConfiguration" type="mod:LoadingConfigurationType"/>
+        <xs:element name="DependencyGraph" type="mod:DependencyGraphType" minOccurs="0"/>
+        <xs:element name="Performance" type="mod:PerformanceType"/>
+        <xs:element name="Commands" type="mod:CommandsType" minOccurs="0"/>
+        <xs:element name="Compatibility" type="mod:CompatibilityType" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="schemaVersion" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Module Info Type -->
+  <xs:complexType name="ModuleInfoType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="DisplayName" type="xs:string" minOccurs="0"/>
+      <xs:element name="Author" type="xs:string"/>
+      <xs:element name="Publisher" type="xs:string" minOccurs="0"/>
+      <xs:element name="Version" type="xs:string"/>
+      <xs:element name="Description" type="xs:string"/>
+      <xs:element name="Category" type="mod:CategoryType"/>
+      <xs:element name="Tags" type="mod:TagsType" minOccurs="0"/>
+      <xs:element name="LicenseUri" type="xs:anyURI" minOccurs="0"/>
+      <xs:element name="ProjectUri" type="xs:anyURI" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Loading Configuration Type -->
+  <xs:complexType name="LoadingConfigurationType">
+    <xs:sequence>
+      <xs:element name="LoadPriority" type="xs:int"/>
+      <xs:element name="LazyLoadEnabled" type="xs:boolean"/>
+      <xs:element name="AsyncLoadEnabled" type="xs:boolean"/>
+      <xs:element name="CacheStrategy" type="mod:CacheStrategyType"/>
+      <xs:element name="ImportScope" type="mod:ImportScopeType"/>
+      <xs:element name="LoadingConditions" type="mod:LoadingConditionsType" minOccurs="0"/>
+      <xs:element name="TimeoutSettings" type="mod:TimeoutSettingsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Dependency Graph Type -->
+  <xs:complexType name="DependencyGraphType">
+    <xs:sequence>
+      <xs:element name="HardDependencies" type="mod:DependencyListType" minOccurs="0"/>
+      <xs:element name="SoftDependencies" type="mod:DependencyListType" minOccurs="0"/>
+      <xs:element name="ConflictsWith" type="mod:ConflictListType" minOccurs="0"/>
+      <xs:element name="LoadAfter" type="mod:DependencyListType" minOccurs="0"/>
+      <xs:element name="LoadBefore" type="mod:DependencyListType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Performance Type -->
+  <xs:complexType name="PerformanceType">
+    <xs:sequence>
+      <xs:element name="EstimatedLoadTime" type="xs:int"/>
+      <xs:element name="MemoryFootprint" type="xs:long"/>
+      <xs:element name="CPUIntensive" type="xs:boolean"/>
+      <xs:element name="NetworkDependent" type="xs:boolean"/>
+      <xs:element name="OptimizationHints" type="mod:OptimizationHintsType" minOccurs="0"/>
+      <xs:element name="Benchmarks" type="mod:BenchmarksType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Commands Type -->
+  <xs:complexType name="CommandsType">
+    <xs:sequence>
+      <xs:element name="ExportedCommands" type="mod:CommandListType" minOccurs="0"/>
+      <xs:element name="ImportedCommands" type="mod:CommandListType" minOccurs="0"/>
+      <xs:element name="AliasDefinitions" type="mod:AliasListType" minOccurs="0"/>
+      <xs:element name="VariableDefinitions" type="mod:VariableListType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Compatibility Type -->
+  <xs:complexType name="CompatibilityType">
+    <xs:sequence>
+      <xs:element name="PowerShellVersions" type="mod:VersionRangeListType"/>
+      <xs:element name="OperatingSystems" type="mod:OSListType"/>
+      <xs:element name="Architecture" type="mod:ArchitectureListType"/>
+      <xs:element name="CLRVersions" type="mod:VersionRangeListType" minOccurs="0"/>
+      <xs:element name="RequiredFeatures" type="mod:FeatureListType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Dependency List Type -->
+  <xs:complexType name="DependencyListType">
+    <xs:sequence>
+      <xs:element name="Dependency" type="mod:DependencyType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Dependency Type -->
+  <xs:complexType name="DependencyType">
+    <xs:sequence>
+      <xs:element name="ModuleName" type="xs:string"/>
+      <xs:element name="MinVersion" type="xs:string" minOccurs="0"/>
+      <xs:element name="MaxVersion" type="xs:string" minOccurs="0"/>
+      <xs:element name="Source" type="mod:ModuleSourceType" minOccurs="0"/>
+      <xs:element name="Required" type="xs:boolean"/>
+      <xs:element name="LoadOrder" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Conflict List Type -->
+  <xs:complexType name="ConflictListType">
+    <xs:sequence>
+      <xs:element name="Conflict" type="mod:ConflictType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Conflict Type -->
+  <xs:complexType name="ConflictType">
+    <xs:sequence>
+      <xs:element name="ModuleName" type="xs:string"/>
+      <xs:element name="ConflictReason" type="xs:string"/>
+      <xs:element name="ResolutionStrategy" type="mod:ConflictResolutionType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Simple Types -->
+  <xs:simpleType name="CategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Core"/>
+      <xs:enumeration value="Utility"/>
+      <xs:enumeration value="Cloud"/>
+      <xs:enumeration value="Development"/>
+      <xs:enumeration value="Security"/>
+      <xs:enumeration value="Productivity"/>
+      <xs:enumeration value="System"/>
+      <xs:enumeration value="Network"/>
+      <xs:enumeration value="UI"/>
+      <xs:enumeration value="Other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CacheStrategyType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None"/>
+      <xs:enumeration value="Memory"/>
+      <xs:enumeration value="Disk"/>
+      <xs:enumeration value="Hybrid"/>
+      <xs:enumeration value="Aggressive"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ImportScopeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Global"/>
+      <xs:enumeration value="Local"/>
+      <xs:enumeration value="ModuleScope"/>
+      <xs:enumeration value="Private"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ModuleSourceType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PSGallery"/>
+      <xs:enumeration value="Local"/>
+      <xs:enumeration value="GitHub"/>
+      <xs:enumeration value="NuGet"/>
+      <xs:enumeration value="Custom"/>
+      <xs:enumeration value="BuiltIn"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ConflictResolutionType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Skip"/>
+      <xs:enumeration value="Force"/>
+      <xs:enumeration value="Warn"/>
+      <xs:enumeration value="Error"/>
+      <xs:enumeration value="Prefix"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Complex Types for reusable structures -->
+  <xs:complexType name="TagsType">
+    <xs:sequence>
+      <xs:element name="Tag" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LoadingConditionsType">
+    <xs:sequence>
+      <xs:element name="Condition" type="mod:ConditionType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ConditionType">
+    <xs:sequence>
+      <xs:element name="Type" type="mod:ConditionTypeEnum"/>
+      <xs:element name="Expression" type="xs:string"/>
+      <xs:element name="Required" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="ConditionTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PowerShellVersion"/>
+      <xs:enumeration value="OSVersion"/>
+      <xs:enumeration value="Environment"/>
+      <xs:enumeration value="Registry"/>
+      <xs:enumeration value="File"/>
+      <xs:enumeration value="Custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="TimeoutSettingsType">
+    <xs:sequence>
+      <xs:element name="LoadTimeout" type="xs:int"/>
+      <xs:element name="ImportTimeout" type="xs:int"/>
+      <xs:element name="RetryCount" type="xs:int"/>
+      <xs:element name="RetryInterval" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="OptimizationHintsType">
+    <xs:sequence>
+      <xs:element name="Hint" type="mod:OptimizationHintType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="OptimizationHintType">
+    <xs:sequence>
+      <xs:element name="Type" type="xs:string"/>
+      <xs:element name="Description" type="xs:string"/>
+      <xs:element name="Impact" type="mod:ImpactLevelType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="ImpactLevelType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Low"/>
+      <xs:enumeration value="Medium"/>
+      <xs:enumeration value="High"/>
+      <xs:enumeration value="Critical"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="BenchmarksType">
+    <xs:sequence>
+      <xs:element name="Benchmark" type="mod:BenchmarkType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="BenchmarkType">
+    <xs:sequence>
+      <xs:element name="Environment" type="xs:string"/>
+      <xs:element name="LoadTime" type="xs:int"/>
+      <xs:element name="MemoryUsage" type="xs:long"/>
+      <xs:element name="TestDate" type="xs:dateTime"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CommandListType">
+    <xs:sequence>
+      <xs:element name="Command" type="mod:CommandType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CommandType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Type" type="mod:CommandTypeEnum"/>
+      <xs:element name="Visibility" type="mod:VisibilityType"/>
+      <xs:element name="Description" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="CommandTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Function"/>
+      <xs:enumeration value="Cmdlet"/>
+      <xs:enumeration value="Alias"/>
+      <xs:enumeration value="Variable"/>
+      <xs:enumeration value="Application"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="VisibilityType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Public"/>
+      <xs:enumeration value="Private"/>
+      <xs:enumeration value="Internal"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="AliasListType">
+    <xs:sequence>
+      <xs:element name="Alias" type="mod:AliasType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="AliasType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Target" type="xs:string"/>
+      <xs:element name="Scope" type="mod:ImportScopeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="VariableListType">
+    <xs:sequence>
+      <xs:element name="Variable" type="mod:VariableType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="VariableType">
+    <xs:sequence>
+      <xs:element name="Name" type="xs:string"/>
+      <xs:element name="Type" type="xs:string"/>
+      <xs:element name="DefaultValue" type="xs:string" minOccurs="0"/>
+      <xs:element name="Scope" type="mod:ImportScopeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="VersionRangeListType">
+    <xs:sequence>
+      <xs:element name="VersionRange" type="mod:VersionRangeType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="VersionRangeType">
+    <xs:sequence>
+      <xs:element name="MinVersion" type="xs:string"/>
+      <xs:element name="MaxVersion" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="OSListType">
+    <xs:sequence>
+      <xs:element name="OS" type="mod:OSType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="OSType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Windows"/>
+      <xs:enumeration value="Linux"/>
+      <xs:enumeration value="macOS"/>
+      <xs:enumeration value="Unix"/>
+      <xs:enumeration value="Any"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="ArchitectureListType">
+    <xs:sequence>
+      <xs:element name="Architecture" type="mod:ArchitectureType" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="ArchitectureType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="x86"/>
+      <xs:enumeration value="x64"/>
+      <xs:enumeration value="ARM"/>
+      <xs:enumeration value="ARM64"/>
+      <xs:enumeration value="Any"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="FeatureListType">
+    <xs:sequence>
+      <xs:element name="Feature" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

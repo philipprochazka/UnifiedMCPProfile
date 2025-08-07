@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProfileManifest version="1.0" schemaVersion="v4alpha" 
+                 xmlns="http://schemas.powershell.org/profile/v4alpha">
+  
+  <Metadata>
+    <Name>Dracula</Name>
+    <Description>Enhanced Dracula theme with advanced async loading and performance optimization</Description>
+    <Author>V4Alpha Development Team</Author>
+    <Version>4.0.0-alpha</Version>
+    <Created>2025-08-07T00:00:00Z</Created>
+    <LastModified>2025-08-07T12:00:00Z</LastModified>
+    <Tags>
+      <Tag>theme</Tag>
+      <Tag>dracula</Tag>
+      <Tag>performance</Tag>
+      <Tag>async</Tag>
+    </Tags>
+  </Metadata>
+  
+  <Configuration>
+    <LoadingStrategy>
+      <LazyLoading>true</LazyLoading>
+      <AsyncLoading>true</AsyncLoading>
+      <CacheEnabled>true</CacheEnabled>
+      <MaxLoadTime>1000</MaxLoadTime>
+      <Priority>1</Priority>
+    </LoadingStrategy>
+    <Performance>
+      <EstimatedLoadTime>800</EstimatedLoadTime>
+      <MemoryFootprint>25MB</MemoryFootprint>
+      <OptimizationLevel>Aggressive</OptimizationLevel>
+    </Performance>
+    <Dependencies>
+      <PowerShellVersion>5.1</PowerShellVersion>
+      <OperatingSystem>Windows</OperatingSystem>
+      <RequiredFeatures>
+        <Feature>PSReadLine</Feature>
+        <Feature>ConsoleHost</Feature>
+      </RequiredFeatures>
+    </Dependencies>
+  </Configuration>
+  
+  <Modules>
+    <Required>
+      <Module source="PSGallery">
+        <Name>PSReadLine</Name>
+        <MinVersion>2.0.0</MinVersion>
+        <LoadPriority>1</LoadPriority>
+        <LazyLoad>false</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+          <CustomSettings>
+            <Setting>
+              <Key>EditMode</Key>
+              <Value>Emacs</Value>
+            </Setting>
+            <Setting>
+              <Key>PredictionSource</Key>
+              <Value>History</Value>
+            </Setting>
+          </CustomSettings>
+        </Configuration>
+      </Module>
+    </Required>
+    
+    <Optional>
+      <Module source="PSGallery">
+        <Name>Terminal-Icons</Name>
+        <MinVersion>0.9.0</MinVersion>
+        <LoadPriority>3</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>z</Name>
+        <MinVersion>1.1.0</MinVersion>
+        <LoadPriority>4</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>Az.Tools.Predictor</Name>
+        <MinVersion>0.4.0</MinVersion>
+        <LoadPriority>8</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Dependencies>
+          <Dependency>Az.Accounts</Dependency>
+        </Dependencies>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+          <CustomSettings>
+            <Setting>
+              <Key>PredictionViewStyle</Key>
+              <Value>ListView</Value>
+            </Setting>
+          </CustomSettings>
+        </Configuration>
+      </Module>
+      
+      <Module source="PSGallery">
+        <Name>CompletionPredictor</Name>
+        <MinVersion>0.3.0</MinVersion>
+        <LoadPriority>9</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </Module>
+    </Optional>
+    
+    <Conditional>
+      <ConditionalModule>
+        <Name>posh-git</Name>
+        <MinVersion>1.0.0</MinVersion>
+        <LoadPriority>5</LoadPriority>
+        <LazyLoad>true</LazyLoad>
+        <Condition>Test-Path .git -OR (git rev-parse --git-dir 2>$null)</Condition>
+        <Configuration>
+          <ImportBehavior>Global</ImportBehavior>
+        </Configuration>
+      </ConditionalModule>
+    </Conditional>
+  </Modules>
+  
+  <Functions>
+    <Function>
+      <Name>Set-DraculaTheme</Name>
+      <Description>Configure Dracula theme colors and settings</Description>
+      <ScriptBlock>
+        param([switch]$UltraPerformance)
+        
+        # Set PSReadLine colors to Dracula theme
+        Set-PSReadLineOption -Colors @{
+          Command = [ConsoleColor]::Green
+          Parameter = [ConsoleColor]::Gray
+          Operator = [ConsoleColor]::Magenta
+          Variable = [ConsoleColor]::White
+          String = [ConsoleColor]::Yellow
+          Number = [ConsoleColor]::Blue
+          Type = [ConsoleColor]::Cyan
+          Comment = [ConsoleColor]::DarkCyan
+        }
+        
+        if ($UltraPerformance) {
+          # Ultra performance settings
+          Set-PSReadLineOption -PredictionSource None
+          Set-PSReadLineOption -HistorySearchCaseSensitive:$false
+        } else {
+          # Enhanced settings
+          Set-PSReadLineOption -PredictionSource HistoryAndPlugin
+          Set-PSReadLineOption -PredictionViewStyle ListView
+        }
+        
+        Write-Host "🧛 Dracula theme activated!" -ForegroundColor Magenta
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Get-DraculaStatus</Name>
+      <Description>Display current Dracula theme status and loaded modules</Description>
+      <ScriptBlock>
+        $draculaModules = @('PSReadLine', 'Terminal-Icons', 'z', 'posh-git')
+        $loadedModules = Get-Module | Where-Object { $_.Name -in $draculaModules }
+        
+        Write-Host "🧛 Dracula Profile Status:" -ForegroundColor Magenta
+        Write-Host "=========================" -ForegroundColor Magenta
+        
+        foreach ($moduleName in $draculaModules) {
+          $module = $loadedModules | Where-Object Name -eq $moduleName
+          if ($module) {
+            Write-Host "  ✅ $moduleName v$($module.Version)" -ForegroundColor Green
+          } else {
+            Write-Host "  ⏳ $moduleName (lazy loaded)" -ForegroundColor Yellow
+          }
+        }
+        
+        $psReadLineOptions = Get-PSReadLineOption
+        Write-Host ""
+        Write-Host "Settings:" -ForegroundColor Cyan
+        Write-Host "  Edit Mode: $($psReadLineOptions.EditMode)" -ForegroundColor White
+        Write-Host "  Prediction Source: $($psReadLineOptions.PredictionSource)" -ForegroundColor White
+        Write-Host "  Prediction View: $($psReadLineOptions.PredictionViewStyle)" -ForegroundColor White
+      </ScriptBlock>
+    </Function>
+    
+    <Function>
+      <Name>Invoke-DraculaOptimization</Name>
+      <Description>Apply Dracula performance optimizations</Description>
+      <ScriptBlock>
+        # Clear PowerShell command history if too large
+        $historyPath = (Get-PSReadLineOption).HistorySavePath
+        if (Test-Path $historyPath) {
+          $historySize = (Get-Item $historyPath).Length / 1MB
+          if ($historySize -gt 10) {
+            Write-Host "📊 History file is $([math]::Round($historySize, 2))MB, optimizing..." -ForegroundColor Yellow
+            $history = Get-Content $historyPath | Select-Object -Last 1000
+            $history | Set-Content $historyPath
+            Write-Host "✅ History optimized to last 1000 commands" -ForegroundColor Green
+          }
+        }
+        
+        # Trigger garbage collection
+        [System.GC]::Collect()
+        [System.GC]::WaitForPendingFinalizers()
+        
+        Write-Host "⚡ Dracula optimization completed!" -ForegroundColor Green
+      </ScriptBlock>
+    </Function>
+  </Functions>
+  
+  <Variables>
+    <Variable>
+      <Name>DraculaThemeEnabled</Name>
+      <Value>$true</Value>
+      <Type>Boolean</Type>
+      <Scope>Global</Scope>
+    </Variable>
+    
+    <Variable>
+      <Name>DraculaVersion</Name>
+      <Value>4.0.0-alpha</Value>
+      <Type>String</Type>
+      <Scope>Global</Scope>
+    </Variable>
+    
+    <Variable>
+      <Name>DraculaLoadTime</Name>
+      <Value>$(Get-Date)</Value>
+      <Type>DateTime</Type>
+      <Scope>Global</Scope>
+    </Variable>
+  </Variables>
+  
+  <Extensions>
+    <Extension>
+      <Name>DraculaStartupMessage</Name>
+      <Handler>
+        Write-Host ""
+        Write-Host "🧛‍♂️ Welcome to Dracula PowerShell v4-Alpha!" -ForegroundColor Magenta
+        Write-Host "   Enhanced with XML Schema Architecture" -ForegroundColor DarkMagenta
+        Write-Host "   Type 'Get-DraculaStatus' for profile information" -ForegroundColor Gray
+        Write-Host ""
+      </Handler>
+    </Extension>
+    
+    <Extension>
+      <Name>DraculaKeyBindings</Name>
+      <Handler>
+        # Enhanced key bindings for Dracula theme
+        Set-PSReadLineKeyHandler -Key 'Ctrl+r' -Function ReverseSearchHistory
+        Set-PSReadLineKeyHandler -Key 'Ctrl+t' -Function Complete
+        Set-PSReadLineKeyHandler -Key 'F1' -ScriptBlock {
+          Get-DraculaStatus
+        }
+      </Handler>
+    </Extension>
+  </Extensions>
+  
+</ProfileManifest>
